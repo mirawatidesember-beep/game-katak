@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Petualangan Katak Cerdas Ekosistem</title>
+    <style>
+        /* =========================================
+           GLOBAL STYLES & RESET
+           ========================================= */
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;700;900&display=swap');
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            font-family: 'Nunito', sans-serif;
+            background-color: #2c3e50;
+            overflow: hidden;
+            color: #333;
+        }
+
+        h1, h2, h3, h4, h5, h6, .fredoka {
+            font-family: 'Fredoka One', cursive;
+        }
+
+        .hidden { display: none !important; }
+        
+        button {
+            cursor: pointer;
+            border: none;
+            outline: none;
+            font-family: 'Fredoka One', cursive;
+            transition: transform 0.2s, filter 0.2s;
+        }
+        
+        button:hover { transform: scale(1.05); }
+        button:active { transform: scale(0.95); filter: brightness(0.9); }
+
+        #app {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            background: linear-gradient(to bottom, #87CEEB 0%, #E0F6FF 60%, #4CAF50 100%);
+        }
+
+        /* =========================================
+           UI SCREENS
+           ========================================= */
+        .screen {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+            transition: opacity 0.5s ease;
+        }
+
+        /* HOME SCREEN */
+        #home-screen {
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="%23ffffff" fill-opacity="0.2"/></svg>') repeat, linear-gradient(to bottom, #87CEEB 0%, #4CAF50 100%);
+            z-index: 20;
+        }
+        
+        .title-container {
+            text-align: center;
+            margin-bottom: 20px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .main-title {
+            font-size: 4vw;
+            color: #fff;
+            text-shadow: 3px 3px 0 #2E7D32, -1px -1px 0 #2E7D32, 1px -1px 0 #2E7D32, -1px 1px 0 #2E7D32, 1px 1px 0 #2E7D32;
+            line-height: 1.2;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 1.5vw;
+            color: #FFEB3B;
+            text-shadow: 1px 1px 2px #000;
+            font-weight: 900;
+            background: rgba(0,0,0,0.3);
+            padding: 5px 15px;
+            border-radius: 20px;
+            display: inline-block;
+        }
+
+        .credits {
+            position: absolute;
+            bottom: 10px;
+            font-size: 14px;
+            color: white;
+            text-shadow: 1px 1px 2px #000;
+        }
+
+        .menu-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            width: 80%;
+            max-width: 300px;
+        }
+
+        .btn-mode {
+            padding: 15px 20px;
+            font-size: 20px;
+            border-radius: 30px;
+            color: white;
+            box-shadow: 0 6px 0 rgba(0,0,0,0.2);
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-solo { background-color: #4CAF50; box-shadow: 0 6px 0 #2E7D32; }
+        .btn-duel { background-color: #FFC107; box-shadow: 0 6px 0 #F57F17; color: #333; text-shadow: none;}
+        .btn-triple { background-color: #2196F3; box-shadow: 0 6px 0 #1565C0; }
+        
+        .controls-container {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            gap: 10px;
+            z-index: 50;
+        }
+
+        .btn-icon {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: white;
+            color: #333;
+            font-size: 20px;
+            box-shadow: 0 4px 0 #ccc;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* ABOUT MODAL */
+        #about-modal {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            text-align: center;
+            z-index: 100;
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            width: 90%;
+            max-width: 400px;
+        }
+        #about-modal.active { transform: translate(-50%, -50%) scale(1); }
+        .close-btn { margin-top: 20px; padding: 10px 20px; background: #E53935; color: white; border-radius: 10px; font-size: 16px; }
+
+        /* =========================================
+           GAME SCREEN & BOARDS
+           ========================================= */
+        #game-screen {
+            display: flex;
+            flex-direction: row;
+            background: #87CEEB;
+        }
+
+        .player-board {
+            flex: 1;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            border-right: 4px solid rgba(255,255,255,0.5);
+            overflow: hidden;
+            transition: background-color 0.5s;
+        }
+        .player-board:last-child { border-right: none; }
+
+        /* Weather Effects */
+        .weather-layer {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            transition: background-color 1s ease;
+        }
+        .player-board.storm .weather-layer {
+            background-color: rgba(0, 0, 50, 0.6);
+            animation: lightning 4s infinite;
+        }
+
+        .rain-drop {
+            position: absolute;
+            width: 2px;
+            height: 20px;
+            background: rgba(255,255,255,0.5);
+            animation: rain 0.5s linear infinite;
+        }
+
+        /* Top Bar */
+        .board-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 15px;
+            background: rgba(255,255,255,0.8);
+            border-bottom: 3px solid #ccc;
+            z-index: 5;
+            border-radius: 0 0 15px 15px;
+            margin: 0 5px;
+        }
+        .player-name { font-weight: bold; color: #1565C0; font-size: 1.2rem;}
+        .score-box { font-size: 1.2rem; font-weight: bold; color: #2E7D32; }
+        
+        .progress-container {
+            width: 100%;
+            height: 10px;
+            background: #ddd;
+            border-radius: 5px;
+            margin-top: 5px;
+            overflow: hidden;
+        }
+        .progress-bar {
+            height: 100%;
+            background: #4CAF50;
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        /* Question Area */
+        .question-container {
+            margin: 15px;
+            padding: 15px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            z-index: 5;
+            text-align: center;
+            border: 3px solid #4CAF50;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            font-weight: bold;
+        }
+
+        /* Game Area (Leaves & Frog) */
+        .play-area {
+            flex: 1;
+            position: relative;
+            z-index: 5;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .leaves-row {
+            display: flex;
+            justify-content: space-around;
+            align-items: flex-start;
+            padding-top: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+            z-index: 6;
+        }
+
+        .leaf-wrapper {
+            position: relative;
+            width: 22%;
+            min-width: 80px;
+            max-width: 120px;
+            cursor: pointer;
+            transition: transform 0.2s;
+            animation: floatLeaf 3s infinite ease-in-out alternate;
+        }
+        .leaf-wrapper:nth-child(2) { animation-delay: 0.5s; }
+        .leaf-wrapper:nth-child(3) { animation-delay: 1s; }
+        .leaf-wrapper:nth-child(4) { animation-delay: 1.5s; }
+
+        .leaf-wrapper:hover { transform: translateY(-5px) scale(1.05); }
+
+        .leaf-svg { width: 100%; height: auto; filter: drop-shadow(0 5px 5px rgba(0,0,0,0.3)); }
+        
+        .leaf-text {
+            position: absolute;
+            top: 40%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            font-size: 0.9rem;
+            font-weight: 900;
+            color: #fff;
+            text-shadow: 1px 1px 2px #000;
+            width: 90%;
+            pointer-events: none;
+        }
+
+        /* Environment Bottom */
+        .water-layer {
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            height: 25%;
+            background: linear-gradient(to bottom, #4FC3F7, #0288D1);
+            border-top: 5px solid #29B6F6;
+            z-index: 2;
+        }
+        .water-layer::before {
+            content: '';
+            position: absolute;
+            top: -10px; left: 0; width: 100%; height: 20px;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 20"><path d="M0 10 Q 12.5 0 25 10 T 50 10 T 75 10 T 100 10 L 100 20 L 0 20 Z" fill="%234FC3F7"/></svg>') repeat-x;
+            background-size: 50px 20px;
+            animation: wave 2s linear infinite;
+        }
+
+        /* Frog */
+        .frog-wrapper {
+            position: absolute;
+            bottom: 10%; /* Starts just above water */
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 80px;
+            z-index: 10;
+            transition: all 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        .frog-svg { width: 100%; height: 100%; filter: drop-shadow(0 10px 5px rgba(0,0,0,0.4)); }
+
+        .message-popup {
+            position: absolute;
+            top: 40%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            background: rgba(255, 255, 255, 0.95);
+            padding: 15px 20px;
+            border-radius: 15px;
+            font-weight: bold;
+            text-align: center;
+            border: 3px solid #FFC107;
+            z-index: 50;
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            font-size: 1.1rem;
+            width: 80%;
+            color: #333;
+        }
+        .message-popup.show { transform: translate(-50%, -50%) scale(1); }
+
+        /* Effects */
+        .particle {
+            position: absolute;
+            pointer-events: none;
+            z-index: 20;
+            font-size: 20px;
+            animation: popOut 1s ease-out forwards;
+        }
+
+        /* =========================================
+           END SCREEN
+           ========================================= */
+        #end-screen {
+            background: rgba(0,0,0,0.8);
+            z-index: 100;
+        }
+        .result-container {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 90%;
+            width: 800px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .players-results {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin: 20px 0;
+        }
+        .player-result-card {
+            background: #E8F5E9;
+            border: 3px solid #4CAF50;
+            padding: 15px;
+            border-radius: 15px;
+            flex: 1;
+            min-width: 200px;
+        }
+        .stars { font-size: 30px; color: #FFC107; letter-spacing: 5px; margin: 10px 0;}
+        .stat { font-size: 1.1rem; margin: 5px 0; font-weight: bold;}
+        .stat.correct { color: #2E7D32; }
+        .stat.wrong { color: #C62828; }
+
+        /* =========================================
+           ANIMATIONS & MEDIA QUERIES
+           ========================================= */
+        @keyframes float { 0% { transform: translateY(0); } 50% { transform: translateY(-15px); } 100% { transform: translateY(0); } }
+        @keyframes floatLeaf { 0% { transform: translateY(0) rotate(0deg); } 100% { transform: translateY(-8px) rotate(2deg); } }
+        @keyframes wave { 0% { background-position-x: 0; } 100% { background-position-x: 50px; } }
+        @keyframes popOut { 0% { transform: scale(0.5) translateY(0); opacity: 1; } 100% { transform: scale(1.5) translateY(-50px); opacity: 0; } }
+        @keyframes rain { 0% { transform: translateY(-10px); opacity: 1; } 100% { transform: translateY(100vh); opacity: 0.2; } }
+        @keyframes lightning { 0%, 95%, 98% { background-color: rgba(0, 0, 50, 0.6); } 96%, 99% { background-color: rgba(255, 255, 255, 0.8); } }
+        @keyframes confettiDrop { 0% { transform: translateY(-10vh) rotate(0); } 100% { transform: translateY(100vh) rotate(360deg); } }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .main-title { font-size: 8vw; }
+            .subtitle { font-size: 4vw; }
+            .btn-mode { font-size: 16px; padding: 12px; }
+            
+            #game-screen { flex-direction: column; }
+            .player-board { border-right: none; border-bottom: 4px solid rgba(255,255,255,0.5); }
+            .player-board:last-child { border-bottom: none; }
+            
+            .question-container { margin: 5px; padding: 10px; font-size: 0.9rem; min-height: 50px; }
+            .board-header { padding: 5px 10px; }
+            .leaf-wrapper { width: 45%; max-width: none; }
+            .leaf-text { font-size: 0.8rem; }
+            .frog-wrapper { width: 50px; height: 50px; bottom: 5%; }
+            .water-layer { height: 15%; }
+        }
+        @media (min-width: 769px) {
+            .leaf-wrapper { width: 22%; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="app">
+    <!-- UI Controls Overlay -->
+    <div class="controls-container">
+        <button class="btn-icon" id="btn-home" title="Kembali ke Menu" style="display:none;">🏠</button>
+        <button class="btn-icon" id="btn-audio" title="Audio ON/OFF">🔊</button>
+        <button class="btn-icon" id="btn-fullscreen" title="Layar Penuh">🔲</button>
+        <button class="btn-icon" id="btn-info" title="Tentang Game">ℹ️</button>
+    </div>
+
+    <!-- HOME SCREEN -->
+    <div id="home-screen" class="screen">
+        <div class="title-container">
+            <h1 class="main-title">🐸 PETUALANGAN KATAK<br>CERDAS EKOSISTEM</h1>
+            <div class="subtitle">Media Pembelajaran IPAS Kelas 5 SD</div>
+        </div>
+        
+        <div class="menu-buttons">
+            <button class="btn-mode btn-solo" onclick="startGame(1)">🟢 SOLO MODE</button>
+            <button class="btn-mode btn-duel" onclick="startGame(2)">🟡 DUEL MODE</button>
+            <button class="btn-mode btn-triple" onclick="startGame(3)">🔵 TRIPLE MODE</button>
+        </div>
+        
+        <div class="credits">Dibuat oleh Nur Aisyah Mirawati</div>
+    </div>
+
+    <!-- ABOUT MODAL -->
+    <div id="about-modal">
+        <h2 class="fredoka" style="color: #4CAF50; margin-bottom:10px;">Tentang Game</h2>
+        <p style="text-align: left; font-size: 14px; margin-bottom:10px;">
+            <strong>Petualangan Katak Cerdas Ekosistem</strong><br>
+            Media Pembelajaran Interaktif IPAS Kelas 5 SD.<br>
+            Cara Bermain:
+            <ul style="text-align: left; font-size: 13px; margin-left: 20px; margin-bottom: 15px;">
+                <li>Pilih mode bermain (1, 2, atau 3 pemain).</li>
+                <li>Baca pertanyaan yang muncul di atas layar.</li>
+                <li>Pilih daun yang berisi jawaban paling tepat.</li>
+                <li>Jika benar, katak akan melompat gembira. Jika salah, katak akan tercebur.</li>
+            </ul>
+        </p>
+        <button class="close-btn" onclick="document.getElementById('about-modal').classList.remove('active')">Tutup</button>
+    </div>
+
+    <!-- GAME SCREEN -->
+    <div id="game-screen" class="screen hidden">
+        <!-- Player boards will be injected here via JS -->
+    </div>
+
+    <!-- END SCREEN -->
+    <div id="end-screen" class="screen hidden">
+        <div class="result-container">
+            <h1 class="fredoka" style="color: #4CAF50; font-size: 3rem;">🏆 SELAMAT! 🏆</h1>
+            <p>Kalian telah menyelesaikan petualangan!</p>
+            
+            <div id="results-wrapper" class="players-results">
+                <!-- Result cards injected via JS -->
+            </div>
+            
+            <div style="margin-top: 20px; display: flex; justify-content: center; gap: 20px;">
+                <button class="btn-mode btn-solo" onclick="location.reload()" style="font-size: 16px; padding: 10px 20px;">🔄 Main Lagi</button>
+                <button class="btn-mode btn-duel" onclick="goHome()" style="font-size: 16px; padding: 10px 20px;">🏠 Menu Utama</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+/* =========================================
+   GAME DATA (QUESTIONS)
+   ========================================= */
+const questionsData = [
+    {
+        q: "🌱 Semua makhluk hidup dan benda tak hidup yang saling berinteraksi disebut ....",
+        opts: ["Populasi", "Komunitas", "Ekosistem", "Habitat"],
+        ans: 2, // Index of correct option (Ekosistem)
+        msg: "Hebat! Katakmu menemukan ekosistem yang sehat!"
+    },
+    {
+        q: "🐇 Rumput → Kelinci → Ular → Elang. Kelinci berperan sebagai ....",
+        opts: ["Produsen", "Konsumen I", "Konsumen II", "Pengurai"],
+        ans: 1,
+        msg: "Lompatan super!"
+    },
+    {
+        q: "☀️ Sumber energi utama bagi kehidupan di bumi adalah ....",
+        opts: ["Air", "Angin", "Matahari", "Tanah"],
+        ans: 2,
+        msg: "Katak memperoleh energi matahari!"
+    },
+    {
+        q: "🌳 Makhluk hidup yang dapat membuat makanan sendiri disebut ....",
+        opts: ["Konsumen", "Pengurai", "Produsen", "Predator"],
+        ans: 2,
+        msg: "Katak mendapatkan daun energi!"
+    },
+    {
+        q: "♻️ Berikut yang termasuk upaya menjaga lingkungan adalah ....",
+        opts: ["Membuang sampah ke sungai", "Menebang pohon sembarangan", "Membakar sampah plastik", "Menanam pohon"],
+        ans: 3,
+        msg: "Katak menanam bibit pohon!"
+    },
+    {
+        q: "🐛 Hewan yang memakan tumbuhan disebut ....",
+        opts: ["Karnivora", "Herbivora", "Omnivora", "Predator"],
+        ans: 1,
+        msg: "Katak bertemu ulat pemakan daun!"
+    },
+    {
+        q: "🌧️ Air hujan yang turun ke bumi merupakan bagian dari ....",
+        opts: ["Daur hidup", "Daur air", "Daur makanan", "Daur energi"],
+        ans: 1,
+        msg: "Katak mendapat percikan air segar!"
+    },
+    {
+        q: "🦅 Jika jumlah ular berkurang dalam rantai makanan, kemungkinan yang terjadi adalah ....",
+        opts: ["Kelinci bertambah", "Kelinci berkurang", "Rumput habis", "Elang bertambah"],
+        ans: 0,
+        msg: "Lompatan cerdas!"
+    },
+    {
+        q: "🌍 Salah satu penyebab pemanasan global adalah ....",
+        opts: ["Menanam pohon", "Menghemat listrik", "Emisi kendaraan", "Mendaur ulang"],
+        ans: 2,
+        msg: "Katak berhasil menghindari daerah panas!"
+    },
+    {
+        q: "🌿 Organisme yang bertugas menguraikan sisa makhluk hidup adalah ....",
+        opts: ["Produsen", "Konsumen", "Predator", "Pengurai"],
+        ans: 3,
+        msg: "SELAMAT! Katak berhasil mencapai kolam kehidupan!"
+    }
+];
+
+/* =========================================
+   SVG ASSETS
+   ========================================= */
+const SVG_FROG = `
+<svg viewBox="0 0 100 100" class="frog-svg">
+  <!-- Back Legs -->
+  <ellipse cx="20" cy="75" rx="15" ry="10" fill="#2E7D32" transform="rotate(30 20 75)"/>
+  <ellipse cx="80" cy="75" rx="15" ry="10" fill="#2E7D32" transform="rotate(-30 80 75)"/>
+  <!-- Body -->
+  <ellipse cx="50" cy="65" rx="35" ry="25" fill="#4CAF50"/>
+  <!-- Belly -->
+  <ellipse cx="50" cy="70" rx="25" ry="15" fill="#C8E6C9"/>
+  <!-- Head -->
+  <ellipse cx="50" cy="45" rx="38" ry="22" fill="#4CAF50"/>
+  <!-- Eyes Background -->
+  <circle cx="28" cy="25" r="14" fill="#4CAF50"/>
+  <circle cx="72" cy="25" r="14" fill="#4CAF50"/>
+  <circle cx="28" cy="25" r="10" fill="white"/>
+  <circle cx="72" cy="25" r="10" fill="white"/>
+  <!-- Pupils -->
+  <circle cx="30" cy="25" r="5" fill="black" class="pupil"/>
+  <circle cx="70" cy="25" r="5" fill="black" class="pupil"/>
+  <!-- Catchlight -->
+  <circle cx="32" cy="23" r="2" fill="white"/>
+  <circle cx="72" cy="23" r="2" fill="white"/>
+  <!-- Cheek Blushes (Hidden by default) -->
+  <ellipse cx="20" cy="50" rx="6" ry="4" fill="#E57373" class="blush hidden" opacity="0.8"/>
+  <ellipse cx="80" cy="50" rx="6" ry="4" fill="#E57373" class="blush hidden" opacity="0.8"/>
+  <!-- Mouths -->
+  <path d="M 35 55 Q 50 65 65 55" stroke="black" stroke-width="2" fill="none" class="mouth-default"/>
+  <path d="M 35 50 Q 50 75 65 50 Z" fill="#D32F2F" class="mouth-happy hidden"/>
+  <path d="M 40 60 Q 50 50 60 60" stroke="black" stroke-width="2" fill="none" class="mouth-sad hidden"/>
+  <!-- Tear (Hidden by default) -->
+  <path d="M 25 35 Q 20 45 25 50 Q 30 45 25 35 Z" fill="#64B5F6" class="tear hidden"/>
+</svg>
+`;
+
+const SVG_LEAF = `
+<svg viewBox="0 0 100 100" class="leaf-svg">
+  <path d="M50 10 C 90 10, 95 50, 90 80 C 80 95, 50 90, 50 90 C 50 90, 20 95, 10 80 C 5 50, 10 10, 50 10 Z" fill="#43A047" stroke="#2E7D32" stroke-width="2"/>
+  <path d="M50 10 L 50 90" stroke="#2E7D32" stroke-width="2" fill="none"/>
+  <path d="M50 30 L 70 20 M 50 50 L 75 45 M 50 70 L 80 75 M 50 30 L 30 20 M 50 50 L 25 45 M 50 70 L 20 75" stroke="#2E7D32" stroke-width="2" fill="none"/>
+  <polygon points="50,90 40,100 60,100" fill="#87CEEB"/> <!-- Cutout to look like lily pad -->
+</svg>
+`;
+
+/* =========================================
+   AUDIO SYSTEM (Web Audio API)
+   ========================================= */
+let audioCtx = null;
+let isAudioOn = localStorage.getItem('bgm_on') !== 'false';
+
+function initAudio() {
+    if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if(audioCtx.state === 'suspended') {
+        audioCtx.resume();
+    }
+}
+
+function playTone(freq1, freq2, type, duration, vol=0.1) {
+    if (!isAudioOn || !audioCtx) return;
+    const osc = audioCtx.createOscillator();
+    const gainNode = audioCtx.createGain();
+    
+    osc.type = type;
+    osc.connect(gainNode);
+    gainNode.connect(audioCtx.destination);
+    
+    osc.frequency.setValueAtTime(freq1, audioCtx.currentTime);
+    if(freq2) {
+        osc.frequency.exponentialRampToValueAtTime(freq2, audioCtx.currentTime + duration);
+    }
+    
+    gainNode.gain.setValueAtTime(vol, audioCtx.currentTime);
+    gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+    
+    osc.start();
+    osc.stop(audioCtx.currentTime + duration);
+}
+
+function playJumpSound() { playTone(300, 600, 'sine', 0.2, 0.1); }
+function playCorrectSound() { 
+    playTone(400, 600, 'triangle', 0.1, 0.1); 
+    setTimeout(() => playTone(600, 1000, 'triangle', 0.2, 0.1), 100); 
+}
+function playWrongSound() { playTone(300, 100, 'sawtooth', 0.4, 0.1); }
+function playWinSound() {
+    [300, 400, 500, 600, 800].forEach((f, i) => {
+        setTimeout(() => playTone(f, f+100, 'sine', 0.1, 0.1), i * 100);
+    });
+}
+
+/* =========================================
+   GAME LOGIC & STATE
+   ========================================= */
+let players = [];
+let gameMode = 1;
+let totalLevels = 10;
+
+function startGame(mode) {
+    initAudio();
+    gameMode = mode;
+    players = [];
+    
+    const gameScreen = document.getElementById('game-screen');
+    gameScreen.innerHTML = ''; // clear previous
+    
+    const colors = ['#1565C0', '#E65100', '#2E7D32']; // Player Colors
+    const names = ['Player 1', 'Player 2', 'Player 3'];
+
+    for(let i=0; i<mode; i++) {
+        players.push({
+            id: i,
+            name: names[i],
+            color: colors[i],
+            score: 0,
+            level: 0,
+            correct: 0,
+            wrong: 0,
+            isAnimating: false,
+            // Shuffle questions for each player so they are slightly independent
+            questions: [...questionsData].sort(() => Math.random() - 0.5) 
+        });
+        
+        // Build DOM for this player
+        const board = document.createElement('div');
+        board.className = 'player-board';
+        board.id = `board-${i}`;
+        
+        board.innerHTML = `
+            <div class="weather-layer"></div>
+            <div class="board-header">
+                <div>
+                    <div class="player-name" style="color:${colors[i]}">${names[i]}</div>
+                    <div style="font-size: 0.8rem; font-weight:bold;">Level: <span id="lvl-${i}">1</span>/${totalLevels}</div>
+                </div>
+                <div class="score-box">Skor: <span id="score-${i}">0</span></div>
+            </div>
+            <div class="progress-container"><div class="progress-bar" id="prog-${i}"></div></div>
+            
+            <div class="question-container" id="qbox-${i}">Loading...</div>
+            
+            <div class="play-area" id="playarea-${i}">
+                <div class="leaves-row" id="leaves-${i}"></div>
+                <div class="message-popup" id="msg-${i}"></div>
+                <div class="water-layer"></div>
+                <div class="frog-wrapper" id="frog-${i}">
+                    ${SVG_FROG}
+                </div>
+            </div>
+        `;
+        gameScreen.appendChild(board);
+    }
+
+    document.getElementById('home-screen').classList.add('hidden');
+    document.getElementById('end-screen').classList.add('hidden');
+    gameScreen.classList.remove('hidden');
+    document.getElementById('btn-home').style.display = 'flex';
+
+    // Start loading questions
+    players.forEach(p => loadQuestion(p.id));
+}
+
+function loadQuestion(pId) {
+    const p = players[pId];
+    if(p.level >= totalLevels) {
+        checkGameEnd();
+        return;
+    }
+
+    const qData = p.questions[p.level];
+    
+    // Update UI Stats
+    document.getElementById(`lvl-${pId}`).innerText = p.level + 1;
+    document.getElementById(`score-${pId}`).innerText = p.score;
+    document.getElementById(`prog-${pId}`).style.width = `${((p.level) / totalLevels) * 100}%`;
+    
+    // Render Question
+    document.getElementById(`qbox-${pId}`).innerHTML = qData.q;
+    
+    // Render Leaves (Options)
+    const leavesContainer = document.getElementById(`leaves-${pId}`);
+    leavesContainer.innerHTML = '';
+    
+    qData.opts.forEach((optText, index) => {
+        const leafWrap = document.createElement('div');
+        leafWrap.className = 'leaf-wrapper';
+        leafWrap.innerHTML = `
+            ${SVG_LEAF}
+            <div class="leaf-text">${optText}</div>
+        `;
+        leafWrap.onclick = () => handleAnswer(pId, index, leafWrap);
+        leavesContainer.appendChild(leafWrap);
+    });
+
+    // Reset Frog Position & State
+    resetFrog(pId);
+    p.isAnimating = false;
+}
+
+function handleAnswer(pId, selectedIndex, leafElement) {
+    const p = players[pId];
+    if(p.isAnimating) return; // Prevent double click
+    p.isAnimating = true;
+    
+    const qData = p.questions[p.level];
+    const isCorrect = selectedIndex === qData.ans;
+    const board = document.getElementById(`board-${pId}`);
+    const frogWrapper = document.getElementById(`frog-${pId}`);
+    const playArea = document.getElementById(`playarea-${pId}`);
+    
+    // Audio
+    playJumpSound();
+    
+    // Calculate Jump Target (Center of selected leaf relative to play area)
+    const leafRect = leafElement.getBoundingClientRect();
+    const areaRect = playArea.getBoundingClientRect();
+    
+    // Calculate X and Y diff
+    const targetX = leafRect.left - areaRect.left + (leafRect.width / 2);
+    const targetY = leafRect.top - areaRect.top + (leafRect.height / 2);
+    
+    // Apply Jump Animation
+    // We change position from absolute bottom to fixed coordinates temporarily
+    const startX = areaRect.width / 2;
+    const startY = areaRect.height * 0.8; // approximate bottom
+    
+    // We use a CSS transform to jump. 
+    // Since origin is left:50%, bottom: 10%, we calculate translate values.
+    const transX = targetX - startX;
+    // targetY is from Top. startY is from Top.
+    const transY = targetY - startY - 30; // -30 to sit on top of leaf
+
+    frogWrapper.style.transform = `translate(${transX}px, ${transY}px) scale(0.8)`;
+    
+    // Wait for jump to finish, then evaluate
+    setTimeout(() => {
+        if(isCorrect) {
+            triggerCorrect(pId, qData, leafElement);
+        } else {
+            triggerWrong(pId, leafElement);
+        }
+    }, 600); // 0.6s matches CSS transition
+}
+
+function triggerCorrect(pId, qData, leafElement) {
+    const p = players[pId];
+    p.score += 10;
+    p.correct++;
+    
+    playCorrectSound();
+    
+    // Happy Frog
+    setFrogFace(pId, 'happy');
+    
+    // Particles
+    const rect = leafElement.getBoundingClientRect();
+    createParticles(pId, rect.left, rect.top, ['⭐', '❤️', '✨']);
+    
+    // Message Popup
+    const msgBox = document.getElementById(`msg-${pId}`);
+    msgBox.innerText = qData.msg;
+    msgBox.classList.add('show');
+    
+    setTimeout(() => {
+        msgBox.classList.remove('show');
+        p.level++;
+        loadQuestion(pId);
+    }, 2500);
+}
+
+function triggerWrong(pId, leafElement) {
+    const p = players[pId];
+    p.wrong++;
+    
+    playWrongSound();
+    
+    // Sad Frog & Fall
+    setFrogFace(pId, 'sad');
+    const frogWrapper = document.getElementById(`frog-${pId}`);
+    
+    // Fall down into water
+    const currentTransform = frogWrapper.style.transform;
+    const currentX = currentTransform.match(/translate\(([^,]+),/)[1];
+    frogWrapper.style.transition = 'all 0.5s ease-in';
+    frogWrapper.style.transform = `translate(${currentX}, 150px) scale(0.5) rotate(180deg)`;
+    frogWrapper.style.opacity = '0';
+    
+    // Weather Effect
+    const board = document.getElementById(`board-${pId}`);
+    board.classList.add('storm');
+    createRain(pId);
+    
+    setTimeout(() => {
+        board.classList.remove('storm');
+        clearRain(pId);
+        p.level++;
+        loadQuestion(pId); // Continue to next
+    }, 2500);
+}
+
+function resetFrog(pId) {
+    const frogWrapper = document.getElementById(`frog-${pId}`);
+    frogWrapper.style.transition = 'none'; // Snap back
+    frogWrapper.style.transform = `translateX(-50%)`;
+    frogWrapper.style.opacity = '1';
+    frogWrapper.style.left = '50%';
+    frogWrapper.style.bottom = '10%'; // Original CSS bottom
+    setFrogFace(pId, 'default');
+    
+    // Re-enable transition for next jump
+    setTimeout(() => {
+        frogWrapper.style.transition = 'all 0.6s cubic-bezier(0.25, 1, 0.5, 1)';
+    }, 50);
+}
+
+function setFrogFace(pId, mood) {
+    const frog = document.getElementById(`frog-${pId}`);
+    frog.querySelector('.mouth-default').classList.add('hidden');
+    frog.querySelector('.mouth-happy').classList.add('hidden');
+    frog.querySelector('.mouth-sad').classList.add('hidden');
+    
+    const blushes = frog.querySelectorAll('.blush');
+    const tear = frog.querySelector('.tear');
+    
+    blushes.forEach(b => b.classList.add('hidden'));
+    tear.classList.add('hidden');
+    
+    if(mood === 'happy') {
+        frog.querySelector('.mouth-happy').classList.remove('hidden');
+        blushes.forEach(b => b.classList.remove('hidden'));
+    } else if(mood === 'sad') {
+        frog.querySelector('.mouth-sad').classList.remove('hidden');
+        tear.classList.remove('hidden');
+    } else {
+        frog.querySelector('.mouth-default').classList.remove('hidden');
+    }
+}
+
+function createParticles(pId, x, y, shapes) {
+    const playArea = document.getElementById(`playarea-${pId}`);
+    for(let i=0; i<8; i++) {
+        const p = document.createElement('div');
+        p.className = 'particle';
+        p.innerHTML = shapes[Math.floor(Math.random() * shapes.length)];
+        p.style.left = `calc(50% + ${(Math.random() * 100 - 50)}px)`; // approximate center of leaf
+        p.style.top = `20%`;
+        p.style.fontSize = `${Math.random() * 15 + 15}px`;
+        playArea.appendChild(p);
+        
+        setTimeout(() => p.remove(), 1000);
+    }
+}
+
+function createRain(pId) {
+    const board = document.getElementById(`board-${pId}`);
+    for(let i=0; i<15; i++) {
+        const drop = document.createElement('div');
+        drop.className = 'rain-drop temp-rain';
+        drop.style.left = `${Math.random() * 100}%`;
+        drop.style.animationDelay = `${Math.random() * 0.5}s`;
+        board.appendChild(drop);
+    }
+}
+
+function clearRain(pId) {
+    const board = document.getElementById(`board-${pId}`);
+    const drops = board.querySelectorAll('.temp-rain');
+    drops.forEach(d => d.remove());
+}
+
+function checkGameEnd() {
+    // Check if ALL active players have finished
+    const allFinished = players.every(p => p.level >= totalLevels);
+    if(allFinished) {
+        showEndScreen();
+    }
+}
+
+function showEndScreen() {
+    playWinSound();
+    createConfetti();
+    
+    const endScreen = document.getElementById('end-screen');
+    const wrapper = document.getElementById('results-wrapper');
+    wrapper.innerHTML = '';
+    
+    players.forEach(p => {
+        let stars = '⭐';
+        if(p.correct >= 5) stars = '⭐⭐';
+        if(p.correct >= 8) stars = '⭐⭐⭐';
+        
+        const card = document.createElement('div');
+        card.className = 'player-result-card';
+        card.innerHTML = `
+            <h2 style="color:${p.color}">${p.name}</h2>
+            <div class="stars">${stars}</div>
+            <div class="stat">Skor Akhir: ${p.score}</div>
+            <div class="stat correct">Jawaban Benar: ${p.correct}</div>
+            <div class="stat wrong">Jawaban Salah: ${p.wrong}</div>
+        `;
+        wrapper.appendChild(card);
+    });
+    
+    document.getElementById('game-screen').classList.add('hidden');
+    endScreen.classList.remove('hidden');
+}
+
+function createConfetti() {
+    const colors = ['#fce18a', '#ff726d', '#b48def', '#f4306d', '#4CAF50', '#2196F3'];
+    for(let i=0; i<50; i++) {
+        const conf = document.createElement('div');
+        conf.style.position = 'absolute';
+        conf.style.width = '10px';
+        conf.style.height = '10px';
+        conf.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        conf.style.left = `${Math.random() * 100}vw`;
+        conf.style.top = `-10px`;
+        conf.style.zIndex = '9999';
+        conf.style.animation = `confettiDrop ${Math.random() * 3 + 2}s linear forwards`;
+        document.body.appendChild(conf);
+        setTimeout(() => conf.remove(), 5000);
+    }
+}
+
+/* =========================================
+   CONTROLS & SETTINGS
+   ========================================= */
+function goHome() {
+    location.reload(); // Simple way to reset state completely
+}
+
+document.getElementById('btn-home').onclick = goHome;
+
+document.getElementById('btn-info').onclick = () => {
+    document.getElementById('about-modal').classList.add('active');
+};
+
+const btnAudio = document.getElementById('btn-audio');
+// Set initial UI
+btnAudio.innerText = isAudioOn ? '🔊' : '🔇';
+
+btnAudio.onclick = () => {
+    isAudioOn = !isAudioOn;
+    localStorage.setItem('bgm_on', isAudioOn);
+    btnAudio.innerText = isAudioOn ? '🔊' : '🔇';
+    initAudio();
+};
+
+document.getElementById('btn-fullscreen').onclick = () => {
+    if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(err => {
+            console.log(`Error attempting to enable fullscreen: ${err.message}`);
+        });
+    } else {
+        document.exitFullscreen();
+    }
+};
+
+</script>
+</body>
+</html>
